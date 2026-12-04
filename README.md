@@ -191,9 +191,10 @@ git pull origin main
 | `.gitignore` | Evita que arquivos temporários, logs, imagens `.img` e diretórios de editor/build entrem no Git. |
 | `.github/ISSUE_TEMPLATE/task.md` | Template padrão de Issues do projeto (`Objetivo`, `Critérios de Aceitação` e `Observações`). |
 | `README.md` | Documentação principal: arquitetura, requisitos, setup, compilação e guia de contribuição. |
+| `docs/hardware/` | Documentação da trilha de Baixo Nível: pinagem dos controles, device tree overlay, diagnóstico da placa, gabinete MDF e esquemáticos elétricos. |
 | `Android.bp` | Declara `soong_namespace {}` para isolar os módulos Soong deste projeto sem conflitar com outros alvos do AOSP. |
 | `AndroidProducts.mk` | Registra o produto `aosp_rpi4_fliperama.mk` no sistema de build para que `aosp_rpi4_fliperama-ap2a-userdebug` apareça no `lunch`. |
-| `aosp_rpi4_fliperama.mk` | Definição principal do produto: herda `device/brcm/rpi4/aosp_rpi4.mk`, ativa o namespace deste repo, inclui overlays, `debloat.mk` e `props.mk`, e define o nome do produto mantendo `PRODUCT_DEVICE := rpi4`. |
+| `aosp_rpi4_fliperama.mk` | Definição principal do produto: herda `device/brcm/rpi4/aosp_rpi4.mk`, ativa o namespace deste repo, inclui overlays, `debloat.mk` e `props.mk`, e define o nome do produto mantendo `PRODUCT_DEVICE := rpi4`. Está dividido em blocos isolados (base, packages, debloat, propriedades, copy files, identificação); `LOCAL_FLIPERAMA_PATH` é a raiz deste repo usada nos caminhos. |
 | `debloat.mk` | Centraliza as regras de debloat incluídas no produto (como o pacote `FliperamaDebloat`). |
 | `props.mk` | Define propriedades customizadas (`PRODUCT_VENDOR_PROPERTIES`) aplicadas na partição `/vendor` do Fliperama. |
 | `overlay/FliperamaFrameworkOverlay/Android.bp` | Declara o pacote RRO (`runtime_resource_overlay`) instalado em `/vendor/overlay` para sobrescrever recursos do framework Android. |
@@ -201,11 +202,16 @@ git pull origin main
 | `overlay/FliperamaFrameworkOverlay/res/values/config.xml` | Arquivo onde ficam as chaves XML sobrescritas de `frameworks/base/core/res/res/values/config.xml`. |
 | `packages/FliperamaDebloat/Android.bp` | Módulo `android_app` sem código cuja lista `overrides: [...]` remove APKs padrão do AOSP da imagem final sem apagar código da árvore base. |
 | `packages/FliperamaDebloat/AndroidManifest.xml` | Manifesto mínimo (`hasCode="false"`) exigido pelo Soong para empacotar `FliperamaDebloat`. |
+| `prebuilt/` | Binários, firmwares, fontes e demais assets prontos copiados crus para a imagem via `PRODUCT_COPY_FILES`. Veja `prebuilt/README.md`. |
+| `config/` | XMLs de configuração do produto (`permissions`, `media_profiles`, `audio_policy`, configs de apps) copiados via `PRODUCT_COPY_FILES`. Veja `config/README.md`. |
+| `keylayout/` | Mapeamento dos controles do fliperama (`*.kl`, `*.kcm`) instalado em `/vendor/usr/keylayout`. Veja `keylayout/README.md`. |
+| `init/` | Scripts `*.rc` do `init` e política SELinux (`init/sepolicy/`, via `BOARD_VENDOR_SEPOLICY_DIRS`) do produto. Veja `init/README.md`. |
 | `manifests/manifest_brcm_rpi.xml` | Cópia do manifest do Raspberry Vanilla (`android-14.0`) que adiciona os repositórios de hardware/kernel/GPU/Wi-Fi da Raspberry Pi 4 e 5. |
 | `manifests/remove_projects.xml` | Cópia do manifest que remove projetos desnecessários (Pixels, Qualcomm, macOS) para economizar espaço e tempo de sync. |
 | `patches/external__minigbm.patch` | Patch em `external/minigbm/gbm_mesa_driver/Android.mk` que condiciona `libgbm_mesa_wrapper` a `BOARD_MESA3D_BUILD_LIBGBM=true`, permitindo compilar tanto RPi 4 quanto o emulador `sdk_phone64_x86_64` na mesma árvore. |
+| `patches/build__soong.patch` | Patch em `build/soong/ui/build/paths/config.go` que libera `meson` e `mcopy` no PATH restrito do Soong, necessários para compilar `external/mesa3d` e montar a partição FAT de `boot.img`. |
 | `scripts/setup_manifests.sh` | Copia os XMLs de `manifests/` para `<AOSP_ROOT>/.repo/local_manifests/`. |
-| `scripts/export_patches.sh` | Varre todos os repositórios listados em `.repo/project.list` e gera arquivos `.patch` em `patches/` para qualquer pasta nativa do AOSP modificada. |
+| `scripts/export_patches.sh` | Varre todos os repositórios listados em `.repo/project.list` e gera arquivos `.patch` em `patches/` para qualquer pasta nativa do AOSP modificada. Com `--dry-run` não escreve nada: apenas lista as modificações da árvore e as compara com os patches versionados (`[OK]`, `[NOVO]`, `[DESATUALIZADO]`, `[ÓRFÃO]`), saindo com `0` se a árvore só tiver modificações intencionais. |
 | `scripts/apply_patches.sh` | Aplica todos os arquivos `.patch` de `patches/` nos respectivos repositórios do AOSP (de forma idempotente: pula os que já estiverem aplicados). |
 
 
