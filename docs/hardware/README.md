@@ -1,0 +1,7 @@
+# Hardware do Fliperama
+
+Documentação da camada de hardware e entrada Linux/Android.
+
+- [Pinagem e rastreabilidade](pinagem.md)
+- [Device Tree Overlay](device-tree.md)
+- [Diagnóstico](diagnostico.md)
