@@ -191,3 +191,8 @@ git pull origin main
 | `scripts/setup_manifests.sh` | Copia os XMLs de `manifests/` para `<AOSP_ROOT>/.repo/local_manifests/`. |
 | `scripts/export_patches.sh` | Varre todos os repositórios listados em `.repo/project.list` e gera arquivos `.patch` em `patches/` para qualquer pasta nativa do AOSP modificada. |
 | `scripts/apply_patches.sh` | Aplica todos os arquivos `.patch` de `patches/` nos respectivos repositórios do AOSP (de forma idempotente: pula os que já estiverem aplicados). |
+| [`docs/hardware/`](docs/hardware/README.md) | Documentação técnica da camada de hardware e entrada: esquemáticos elétricos, Device Tree Overlay e diagnóstico. |
+| [`docs/hardware/pinagem.md`](docs/hardware/pinagem.md) | Tabela de rastreabilidade: função física → pino do header → GPIO BCM → scancode Linux → Android KeyCode → ação no emulador. |
+| [`docs/hardware/device-tree.md`](docs/hardware/device-tree.md) | Explicação de `gpio-keys` e `gpio-shutdown`, KeyLayout (`.kl`) e fluxo de compilação/carga do `.dtbo`. |
+| [`docs/hardware/diagnostico.md`](docs/hardware/diagnostico.md) | Comandos rápidos de diagnóstico: `evtest`, `getevent -pl`, `dumpsys input` e leitura térmica. |
+
