@@ -6,4 +6,4 @@ Documentação da camada de hardware e entrada Linux/Android.
 - [Device Tree Overlay](device-tree.md)
 - [Diagnóstico](diagnostico.md)
 - [Gabinete em MDF (BN-08)](gabinete-mdf.md)
-- Esquematico player1 · PNG
+- [Esquematico player1 ]( PNG)
