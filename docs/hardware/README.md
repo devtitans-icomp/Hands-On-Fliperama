@@ -7,6 +7,5 @@ Documentação da camada de hardware e entrada Linux/Android.
 - [Diagnóstico](diagnostico.md)
 - [Gabinete em MDF (BN-08)](gabinete-mdf.md)
 - [Esquemático Player 1](Esquematico-player1.md)
-- [Esquematico player1 ]()
 
  
