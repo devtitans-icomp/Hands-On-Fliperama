@@ -195,6 +195,5 @@ git pull origin main
 | [`docs/hardware/pinagem.md`](docs/hardware/pinagem.md) | Tabela de rastreabilidade: função física → pino do header → GPIO BCM → scancode Linux → Android KeyCode → ação no emulador. |
 | [`docs/hardware/device-tree.md`](docs/hardware/device-tree.md) | Explicação de `gpio-keys` e `gpio-shutdown`, KeyLayout (`.kl`) e fluxo de compilação/carga do `.dtbo`. |
 | [`docs/hardware/diagnostico.md`](docs/hardware/diagnostico.md) | Comandos rápidos de diagnóstico: `evtest`, `getevent -pl`, `dumpsys input` e leitura térmica. |
-| [`docs/hardware/Esquematico-player1.md`](docs/hardware/Esquematico-player1.md) | PNG:O esquema mostra o Player 1 do fliperama ligado direto ao header de 40 pinos de uma Raspberry Pi 4 Model B (desenho do Fritzing).|
-| [`docs/hardware/Esquematico-player2.md`](docs/hardware/Esquematico-player2.md) | PNG:O esquema mostra o Player 2 do fliperama ligado direto ao header de 40 pinos de uma Raspberry Pi 4 Model B (desenho do Fritzing).|
+
 
