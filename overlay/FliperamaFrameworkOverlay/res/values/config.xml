@@ -5,4 +5,9 @@
     <bool name="config_enableAutoPowerModes">false</bool>
 -->
 <resources>
+    <!-- Botão de energia (gpio-shutdown, issue #15) -->
+    <!-- Toque curto: não faz nada (não apaga a tela do fliperama) -->
+    <integer name="config_shortPressOnPowerBehavior">0</integer>
+    <!-- Segurar o botão: desliga sem diálogo de confirmação -->
+    <integer name="config_longPressOnPowerBehavior">3</integer>
 </resources>
