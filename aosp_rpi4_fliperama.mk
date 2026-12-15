@@ -21,3 +21,4 @@ PRODUCT_BRAND := Raspberry
 PRODUCT_MODEL := Pi 4 Fliperama
 PRODUCT_MANUFACTURER := Raspberry
 PRODUCT_PACKAGES += RetroArch
+PRODUCT_PACKAGES += FliperamaLauncher
