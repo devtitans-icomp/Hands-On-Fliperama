@@ -20,3 +20,4 @@ PRODUCT_NAME := aosp_rpi4_fliperama
 PRODUCT_BRAND := Raspberry
 PRODUCT_MODEL := Pi 4 Fliperama
 PRODUCT_MANUFACTURER := Raspberry
+PRODUCT_PACKAGES += RetroArch
