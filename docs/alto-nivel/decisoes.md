@@ -282,5 +282,75 @@ O que ele renderiza é uma tela vazia que dura milissegundos. O ganho de removê
 é estético e invisível; o custo de errar é o fliperama não bootar na
 apresentação.
 
+### Correção de 15/12, depois de compilar a imagem
+
+A decisão continua valendo, mas o raciocínio tinha um erro de fato que importa.
+
+**`FallbackHome` não é um módulo separado.** Não existe APK com esse nome para
+pôr ou tirar de `overrides`. Ele é uma activity *dentro do Settings*:
+
+```
+packages/apps/Settings/AndroidManifest.xml:3410
+    <activity android:name=".FallbackHome"
+              android:taskAffinity="com.android.settings.FallbackHome"
+```
+
+Ou seja, `overrides: ["FallbackHome"]`, como a #24 sugere, não teria efeito
+nenhum — não há módulo com esse nome.
+
+Conferindo na imagem compilada: `Launcher3QuickStep` saiu (0 ocorrências em
+`installed-files.txt`), e `Settings.apk` continua lá com 71 MB, então a rede de
+segurança do Direct Boot está presente.
+
 ### Consequência
-A #19 (debloat) **não deve** acrescentar `FallbackHome` à lista de `overrides`.
+Muda de quem é o cuidado. A #19 (debloat) **não pode remover o `Settings`**, e
+não pelo motivo que ela já dá (acesso técnico de manutenção): removê-lo levaria
+junto o `FallbackHome` e com ele a resolução de `CATEGORY_HOME` na janela
+anterior ao `ACTION_USER_UNLOCKED`.
+
+O critério da #19 que manda preservar o `Settings` passa a ter um segundo
+motivo, mais grave que o primeiro: sem ele, o risco não é perder manutenção, é
+não bootar.
+
+---
+
+## AD-08 — o APK do RetroArch não traz nenhum núcleo
+
+**Data:** 15/12/2026 · **Afeta:** #7, #23, #30 · **Issues:** #7, #23
+
+### Problema
+O APK de 175 MB **não contém um único núcleo de emulação**. A composição real:
+
+| Conteúdo | Tamanho |
+|---|---|
+| `assets/database` (banco de dados de ROMs, só metadados) | 168,1 MB |
+| `assets/shaders` | 89,0 MB |
+| `assets/overlays` (controles de toque na tela) | 28,7 MB |
+| `lib/x86_64/libretroarch-activity.so` | 21,3 MB |
+| `lib/arm64-v8a/libretroarch-activity.so` | 19,8 MB |
+
+Os arquivos `assets/info/*_libretro.info` são apenas **descrições** de núcleos,
+não os núcleos. O RetroArch baixa os `.so` em tempo de execução pelo Core
+Updater, que exige internet e navegação por menu.
+
+Num fliperama isso não acontece: pode não haver rede na apresentação, e mesmo
+havendo, depender de download no primeiro boot é frágil demais para um
+equipamento que tem que ligar e funcionar.
+
+### Decisão
+Os núcleos homologados têm que ser **baixados no build e embarcados na imagem**,
+junto com a configuração, exatamente como a #23 já prevê em
+`/vendor/etc/fliperama/`. O `scripts/fetch_emulador.sh` passa a buscar também os
+núcleos, com checksum, na mesma lógica da AD-05.
+
+### Por quê
+É a única forma de o primeiro boot abrir o emulador já com jogos disponíveis,
+que é o critério da #23. E fecha o critério 5 da #7 ("caminhos de núcleos e ROMs
+mapeados"), que estava descrito como se os núcleos já viessem no APK.
+
+### Observação sobre os 175 MB
+Para um fliperama, boa parte do APK é peso morto: os 28,7 MB de overlays de
+toque não serão usados (não há touch) e os 168 MB de banco de dados servem para
+identificar ROMs automaticamente, o que um catálogo fixo de jogos não precisa.
+Não vale mexer agora — a partição tem 1001 MB de folga — mas fica registrado
+como gordura conhecida caso o espaço aperte.
