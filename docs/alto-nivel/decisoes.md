@@ -354,3 +354,128 @@ toque não serão usados (não há touch) e os 168 MB de banco de dados servem p
 identificar ROMs automaticamente, o que um catálogo fixo de jogos não precisa.
 Não vale mexer agora — a partição tem 1001 MB de folga — mas fica registrado
 como gordura conhecida caso o espaço aperte.
+
+---
+
+## AD-09 — o emulador foi validado rodando um jogo de verdade
+
+### Contexto
+As decisões AD-04, AD-06 e AD-08 foram tomadas lendo o APK (`aapt2 dump badging`,
+`dump permissions`) e a documentação. Antes de entregar, valia conferir se o que
+está descrito nelas se sustenta com o emulador ligado e um jogo na tela.
+
+O teste foi feito no emulador x86_64 (`sdk_phone64_x86_64-ap2a-userdebug`), com o
+RetroArch 1.22.2 instalado pelo `adb install` e o núcleo livre **2048**
+(domínio público, `2048_libretro_android.so`, nightly da libretro) copiado para o
+diretório de núcleos do app.
+
+### O que foi confirmado
+- **AD-04 estava certa depois da correção.** O APK é *fat* e o pacote instalou
+  com `primaryCpuAbi=x86_64`. O RetroArch roda no emulador x86_64, não só no Pi.
+- **AD-06 estava certa, e o problema que ela evita é real.** Instalado como app
+  comum, sem o `default-permissions`, o RetroArch abre pedindo
+  *"You need to grant access to Read External Storage, Write External Storage"*
+  num diálogo com CANCEL/OK — que num gabinete sem touch, sem mouse e sem teclado
+  não tem como ser respondido. Concedendo as mesmas duas permissões que o XML
+  concede em build (`pm grant ... READ_/WRITE_EXTERNAL_STORAGE`), o diálogo some e
+  o app segue sozinho até o menu. É exatamente o comportamento que a AD-06 projeta.
+- **AD-08 estava certa.** Com o APK recém-instalado o título do app é
+  `1.22.2 - No Core` e o diretório de núcleos está vazio. Só depois de copiar o
+  `.so` à mão é que o "Load Core" passou a listar `2048 — License: Public Domain`.
+- **Critério 5 da #7 (caminhos mapeados).** O RetroArch grava e usa:
+
+  | o quê | caminho |
+  |---|---|
+  | configuração | `/storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg` |
+  | núcleos | `/data/user/0/com.retroarch.aarch64/cores/` |
+  | BIOS / system | `/storage/emulated/0/RetroArch/system` |
+  | saves | `/storage/emulated/0/RetroArch/saves` |
+  | savestates | `/storage/emulated/0/RetroArch/states` |
+
+- **O jogo roda.** Com o núcleo carregado, o 2048 abriu, mostrou "PRESS START",
+  aceitou o START e desenhou o tabuleiro 4x4 com SCORE/BEST. O log confirma o
+  caminho gráfico inteiro: `[Core] Version of libretro API: 1`,
+  `Geometry: 320x240, FPS: 60.00`, `[GL] Version: OpenGL ES 3.1`,
+  `[GLSL] Using GLSL shader backend`, `[OpenSL] Setting audio latency`.
+
+### Como repetir
+O RetroArch no Android **não** carrega um núcleo só com `-e LIBRETRO`: a activity
+fica parada na tela de abertura. Ela precisa dos mesmos extras que o launcher Java
+dele monta — sem `DATADIR` e `APK` nada acontece:
+
+```
+adb shell am start -n com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture \
+  -e LIBRETRO <núcleo>.so -e CONFIGFILE <retroarch.cfg> \
+  -e DATADIR /data/data/com.retroarch.aarch64 -e APK <base.apk> \
+  -e SDCARD /storage/emulated/0 -e EXTERNAL <files/> \
+  -e DOWNLOADS /storage/emulated/0/Download -e SCREENSHOTS /storage/emulated/0/Pictures
+```
+
+Fica registrado porque é esse o comando que a #23 vai precisar quando o
+`FliperamaKioskLauncher` tiver que abrir um jogo direto, sem passar pelo menu.
+
+---
+
+## AD-10 — o critério 3 da #7 não pode ser validado por `adb shell input`
+
+### Contexto
+O critério 3 da #7 pede: *"Interface de seleção e saída de jogos operável
+integralmente via `KeyEvents` de controle, sem uso de mouse ou touchscreen"*.
+A forma óbvia de testar isso sem hardware é `adb shell input keyevent`.
+
+### O problema
+Não funciona, e o log diz por quê:
+
+```
+[Autoconf] Virtual (0/0) not configured, using fallback.
+```
+
+O `adb shell input` injeta os eventos por um dispositivo virtual que se apresenta
+com **0 botões e 0 eixos**. O autoconfig do RetroArch não consegue mapeá-lo para
+um RetroPad e cai no fallback. Na prática: parte das teclas chega
+(`BUTTON_A` navegou do menu principal para o "Load Core", `BUTTON_START` deu
+start no 2048), mas o D-pad não move as peças do jogo e a confirmação em item de
+lista não dispara. Foram necessários 12 `keyevent` de direção para o tabuleiro
+ficar **idêntico**, com SCORE 0.
+
+### Decisão
+A homologação do critério 3 fica marcada como **pendente de hardware**: ela só
+vale com um controle USB / encoder de arcade real, que se apresenta como um HID
+com botões e eixos e é reconhecido pelo autoconfig. Não vamos declarar o critério
+atendido com base em `adb shell input`.
+
+### Por quê
+Dizer "navegação por controle validada" com um dispositivo que o próprio
+emulador registra como não configurado seria um resultado falso — e justamente no
+critério que define se o fliperama é usável. O teste que temos prova que o
+emulador roda e desenha o jogo; não prova o mapeamento do controle, que é o
+assunto da #28.
+
+---
+
+## AD-11 — overlay de toque e aviso de tela cheia são interrupções a suprimir
+
+### Contexto
+Durante o teste da AD-09 apareceram, sem ninguém pedir, duas coisas na tela que
+num gabinete sem touch são obstáculo:
+
+1. Um aviso do próprio Android: *"Viewing full screen — To exit, swipe down from
+   the top"* com um botão **GOT IT**. Só sai com toque ou com o gesto.
+2. O **overlay de controle virtual do RetroArch** desenhado por cima do jogo —
+   D-pad, X/Y/A/B, L1/L2/L3/R1/R2/R3 — ocupando o terço inferior da tela e
+   cobrindo parte do tabuleiro do 2048.
+
+### Decisão
+Ambos entram como itens concretos da #27 (suprimir interrupções visuais) e #26:
+
+- o aviso de tela cheia se desliga com a secure setting
+  `immersive_mode_confirmations=confirmed` (verificado: depois de setar, não
+  reapareceu);
+- o overlay se desliga no `retroarch.cfg` embarcado, com
+  `input_overlay_enable = "false"`.
+
+### Por quê
+São os dois únicos itens de interrupção visual que apareceram num boot limpo
+real, então são o que a #27 tem que resolver primeiro. O overlay ainda tem um
+ganho lateral: são os 28,7 MB de assets de toque que a observação da AD-08 já
+apontava como peso morto.
