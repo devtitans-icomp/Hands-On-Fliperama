@@ -1,3 +1,19 @@
+
+![AOSP](https://img.shields.io/badge/AOSP-14%20(r67)-3DDC84?logo=android&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-4-C51A4A?logo=raspberrypi&logoColor=white)
+![Raspberry Vanilla](https://img.shields.io/badge/Raspberry-Vanilla-7C3AED?logo=raspberrypi&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04-E95420?logo=ubuntu&logoColor=white)
+![Git](https://img.shields.io/badge/Git-repo-F05032?logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-projeto-181717?logo=github&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-scripts-4EAA25?logo=gnubash&logoColor=white)
+![Build](https://img.shields.io/badge/Build-Soong%20%2F%20Make-2F6FED?logo=gnu&logoColor=white)
+![ccache](https://img.shields.io/badge/ccache-build%20r%C3%A1pido-D97706)
+![ADB](https://img.shields.io/badge/ADB-depura%C3%A7%C3%A3o-0F9D8F?logo=android&logoColor=white)
+![Controle](https://img.shields.io/badge/Controle-USB%20%2F%20GPIO-1E9E5A)
+![Status](https://img.shields.io/badge/Status-em%20desenvolvimento-2563EB)
+![Fliperama](https://img.shields.io/badge/Fliperama-arcade-FF1E6E)
+
+
 # Hands-On-Fliperama
 
 Repositório de customização do **AOSP 14 (Raspberry Vanilla / KonstaKANG)** para **Raspberry Pi 4** no projeto **Hands-On Fliperama**.
@@ -191,8 +207,5 @@ git pull origin main
 | `scripts/setup_manifests.sh` | Copia os XMLs de `manifests/` para `<AOSP_ROOT>/.repo/local_manifests/`. |
 | `scripts/export_patches.sh` | Varre todos os repositórios listados em `.repo/project.list` e gera arquivos `.patch` em `patches/` para qualquer pasta nativa do AOSP modificada. |
 | `scripts/apply_patches.sh` | Aplica todos os arquivos `.patch` de `patches/` nos respectivos repositórios do AOSP (de forma idempotente: pula os que já estiverem aplicados). |
-| [`docs/hardware/`](docs/hardware/README.md) | Documentação técnica da camada de hardware e entrada: esquemáticos elétricos, Device Tree Overlay e diagnóstico. |
-| [`docs/hardware/pinagem.md`](docs/hardware/pinagem.md) | Tabela de rastreabilidade: função física → pino do header → GPIO BCM → scancode Linux → Android KeyCode → ação no emulador. |
-| [`docs/hardware/device-tree.md`](docs/hardware/device-tree.md) | Explicação de `gpio-keys` e `gpio-shutdown`, KeyLayout (`.kl`) e fluxo de compilação/carga do `.dtbo`. |
-| [`docs/hardware/diagnostico.md`](docs/hardware/diagnostico.md) | Comandos rápidos de diagnóstico: `evtest`, `getevent -pl`, `dumpsys input` e leitura térmica. |
+
 
