@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pre-concessao das permissoes de runtime do emulador.
+
+  Sem isto, o RetroArch abre o dialogo do PermissionController pedindo acesso ao
+  armazenamento na primeira execucao. Num fliperama sem touch e sem teclado, esse
+  dialogo e um beco sem saida: nao ha como aceitar.
+
+  As 4 permissoes declaradas pelo APK (aapt2 dump permissions) sao INTERNET e
+  VIBRATE, que sao normais e concedidas na instalacao, mais as duas abaixo, que
+  sao de runtime e precisam ser concedidas aqui.
+
+  fixed="true" impede que sejam revogadas depois pelo usuario.
+  Ver docs/alto-nivel/decisoes.md, AD-06.
+-->
+<exceptions>
+    <exception package="com.retroarch.aarch64">
+        <permission name="android.permission.READ_EXTERNAL_STORAGE" fixed="true"/>
+        <permission name="android.permission.WRITE_EXTERNAL_STORAGE" fixed="true"/>
+    </exception>
+</exceptions>

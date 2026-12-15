@@ -17,3 +17,7 @@ build/
 .vscode/
 .idea/
 *.iml
+
+# APK do emulador: 175 MB, acima do limite de 100 MB do GitHub.
+# Baixe com scripts/fetch_emulador.sh (ver docs/alto-nivel/decisoes.md, AD-05).
+packages/FliperamaRetroArch/*.apk
