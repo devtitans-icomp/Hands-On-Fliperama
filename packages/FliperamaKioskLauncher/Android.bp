@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Launcher kiosk do fliperama (issue #24). Resolve CATEGORY_HOME e abre o
+// emulador homologado direto, sem area de trabalho intermediaria.
+
+android_app {
+    name: "FliperamaKioskLauncher",
+
+    srcs: ["src/**/*.java"],
+
+    // Precisa de platform_apis para usar android.os.SystemProperties e
+    // UserManager.isUserUnlocked() do jeito que o modo de manutencao exige.
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+
+    // Tira o launcher padrao do AOSP da imagem. FallbackHome e mantido de
+    // proposito: ver docs/alto-nivel/decisoes.md, AD-07.
+    overrides: ["Launcher3QuickStep"],
+
+    optimize: {
+        enabled: false,
+    },
+}

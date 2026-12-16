@@ -19,7 +19,9 @@ PRODUCT_SOONG_NAMESPACES += $(LOCAL_FLIPERAMA_PATH)
 # Módulos Soong/Make deste repositório que entram na imagem:
 # overlays RRO (overlay/) e apps/serviços próprios (packages/).
 PRODUCT_PACKAGES += \
-    FliperamaFrameworkOverlay
+    FliperamaFrameworkOverlay \
+    FliperamaRetroArch \
+    FliperamaKioskLauncher
 
 # --------------------------------------------------------------- debloat
 # Remoção de APKs do AOSP base, via `overrides` em packages/FliperamaDebloat.
@@ -35,7 +37,15 @@ $(call inherit-product, $(LOCAL_FLIPERAMA_PATH)/props.mk)
 #   config/    — XMLs de configuração (permissions, media, audio, apps)
 #   keylayout/ — mapeamento dos controles do fliperama (*.kl, *.kcm)
 #   init/      — scripts .rc do init (a sepolicy vai em BOARD_VENDOR_SEPOLICY_DIRS)
-# Veja o README.md de cada diretório. Exemplos:
+# Veja o README.md de cada diretório.
+
+# Pré-concede as permissões de runtime do emulador, para que ele não abra o
+# diálogo do PermissionController no primeiro boot (não há touch nem teclado
+# para responder). Ver docs/alto-nivel/decisoes.md, AD-06.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_FLIPERAMA_PATH)/config/default-permissions/fliperama-emulador.xml:system/etc/default-permissions/fliperama-emulador.xml
+
+# Outros exemplos:
 #
 # PRODUCT_COPY_FILES += \
 #     $(LOCAL_FLIPERAMA_PATH)/config/permissions/fliperama.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/fliperama.xml

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Emulador homologado na issue #7: RetroArch 1.22.2, pacote com.retroarch.aarch64.
+//
+// O APK NAO esta versionado neste repositorio (175 MB, acima do limite de 100 MB
+// do GitHub). Rode `scripts/fetch_emulador.sh` antes de compilar.
+// Ver docs/alto-nivel/decisoes.md, AD-05 e AD-06.
+
+android_app_import {
+    name: "FliperamaRetroArch",
+
+    apk: "RetroArch_aarch64.apk",
+
+    // APK de terceiro, assinado com a chave do proprio projeto RetroArch.
+    // Nao reassinamos com a chave de plataforma: isso quebraria a verificacao
+    // de assinatura numa atualizacao futura vinda do buildbot oficial.
+    presigned: true,
+
+    // Instala em /system/app, NAO em /system/priv-app.
+    // `aapt2 dump permissions` mostra que este APK nao declara nenhuma permissao
+    // signature|privileged, entao nao ha nada para listar numa allowlist de
+    // privapp-permissions, e instalar como privilegiado so adicionaria o risco de
+    // aborto do PermissionManagerService no boot. Ver AD-06.
+    privileged: false,
+
+    dex_preopt: {
+        enabled: true,
+    },
+}

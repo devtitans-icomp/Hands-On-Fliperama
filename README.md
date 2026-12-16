@@ -109,6 +109,20 @@ repo sync -c --no-tags --no-clone-bundle --force-sync -j8
 
 ---
 
+### Passo 5 — Baixar o APK do emulador
+
+O APK do RetroArch tem 175 MB e **não é versionado no Git** (o GitHub rejeita
+arquivo acima de 100 MB). Baixe a versão homologada, com o checksum conferido:
+
+```bash
+./device/Hands-On-Fliperama/scripts/fetch_emulador.sh
+```
+
+Sem isso o build falha ao montar `FliperamaRetroArch`.
+O porquê desta escolha está em [`docs/alto-nivel/decisoes.md`](docs/alto-nivel/decisoes.md) (AD-05).
+
+---
+
 ## 4. Como compilar
 
 ### Para a Raspberry Pi 4 (produto do Fliperama)
@@ -210,6 +224,11 @@ git pull origin main
 | `manifests/remove_projects.xml` | Cópia do manifest que remove projetos desnecessários (Pixels, Qualcomm, macOS) para economizar espaço e tempo de sync. |
 | `patches/external__minigbm.patch` | Patch em `external/minigbm/gbm_mesa_driver/Android.mk` que condiciona `libgbm_mesa_wrapper` a `BOARD_MESA3D_BUILD_LIBGBM=true`, permitindo compilar tanto RPi 4 quanto o emulador `sdk_phone64_x86_64` na mesma árvore. |
 | `patches/build__soong.patch` | Patch em `build/soong/ui/build/paths/config.go` que libera `meson` e `mcopy` no PATH restrito do Soong, necessários para compilar `external/mesa3d` e montar a partição FAT de `boot.img`. |
+| `docs/alto-nivel/decisoes.md` | Registro das decisões técnicas da trilha de Alto Nível: qual era o problema, que opções existiam, o que foi decidido e por quê. |
+| `packages/FliperamaRetroArch/Android.bp` | Módulo `android_app_import` do emulador homologado (`com.retroarch.aarch64`), instalado em `/system/app`. O APK em si não é versionado. |
+| `packages/FliperamaKioskLauncher/` | Launcher kiosk que resolve `CATEGORY_HOME` e abre o emulador direto no boot, substituindo o `Launcher3QuickStep`. |
+| `config/default-permissions/fliperama-emulador.xml` | Pré-concede as permissões de armazenamento do emulador, para não abrir diálogo de permissão num aparelho sem touch. |
+| `scripts/fetch_emulador.sh` | Baixa o APK do emulador homologado na versão exata e confere o SHA-256. |
 | `scripts/setup_manifests.sh` | Copia os XMLs de `manifests/` para `<AOSP_ROOT>/.repo/local_manifests/`. |
 | `scripts/export_patches.sh` | Varre todos os repositórios listados em `.repo/project.list` e gera arquivos `.patch` em `patches/` para qualquer pasta nativa do AOSP modificada. Com `--dry-run` não escreve nada: apenas lista as modificações da árvore e as compara com os patches versionados (`[OK]`, `[NOVO]`, `[DESATUALIZADO]`, `[ÓRFÃO]`), saindo com `0` se a árvore só tiver modificações intencionais. |
 | `scripts/apply_patches.sh` | Aplica todos os arquivos `.patch` de `patches/` nos respectivos repositórios do AOSP (de forma idempotente: pula os que já estiverem aplicados). |
