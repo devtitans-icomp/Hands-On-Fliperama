@@ -1,0 +1,9 @@
+diff --git a/boot/config.txt b/boot/config.txt
+index 3f42f04..15e01fa 100644
+--- a/boot/config.txt
++++ b/boot/config.txt
+@@ -43,3 +43,4 @@ dtoverlay=dwc2,dr_mode=peripheral
+ [cm4]
+ dtoverlay=dwc2,dr_mode=otg
+ [all]
++dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up
